@@ -93,24 +93,28 @@ export default function Home() {
     fetch("/api/slider")
       .then(r => r.json())
       .then(d => setSlides(Array.isArray(d) ? d.filter(s => s.status === "Active").sort((a, b) => (a.order || 0) - (b.order || 0)) : []))
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLdSlider(false));
 
     fetch("/api/love-stories")
       .then(r => r.json())
       .then(d => setStories(Array.isArray(d) ? d.filter(s => s.status === "Active").sort((a, b) => (a.order || 0) - (b.order || 0)) : []))
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLdStories(false));
 
     fetch("/api/testimonials?type=active")
       .then(r => r.json())
-      .then(d => setTestimonials(Array.isArray(d) ? d.map(item => ({
+      .then(d => {
+        const mapped = Array.isArray(d) ? d.map(item => ({
           ...item,
           coupleName: item.name || item.coupleName || "",
           location: item.role || item.location || "",
           fullDescription: item.text || item.fullDescription || ""
-      })) : []))
-      .catch(() => {})
+        })) : [];
+        mapped.sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0));
+        setTestimonials(mapped);
+      })
+      .catch(() => { })
       .finally(() => setLdTestimonials(false));
 
     fetch("/api/gallery")
@@ -146,7 +150,7 @@ export default function Home() {
         // Display 20 images on the home page
         setGallery(extracted.slice(0, 20));
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLdGallery(false));
 
     /* tribute popup */
@@ -526,7 +530,7 @@ export default function Home() {
       />
 
       {/* Scroll-top */}
-   
+
     </>
   );
 }
