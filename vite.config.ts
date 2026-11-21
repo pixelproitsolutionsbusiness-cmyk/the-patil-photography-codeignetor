@@ -5,57 +5,56 @@ import path from "path";
 // import { createServer } from "./server/index.js";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  // base: "/stagging/",
-  base: "/",
-  server: {
-    host: "::",
-    port: 3000,
-    proxy: {
+export default defineConfig(({ mode }) => {
+  const isStaging = mode === "staging" || process.env.VITE_BASE === "/stagging/";
+  const base = isStaging ? "/stagging/" : (process.env.VITE_BASE || "/");
 
-
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
+  return {
+    base,
+    server: {
+      host: "::",
+      port: 3000,
+      proxy: {
+        '/api': {
+          target: 'http://localhost:8080',
+          changeOrigin: true,
+        },
+        '/uploads': {
+          target: 'http://localhost:8080',
+          changeOrigin: true,
+        }
       },
-      '/uploads': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      }
-
-    },
-    fs: {
-      allow: [
-        path.resolve(__dirname, "."),
-        path.resolve(__dirname, "./client"),
-        path.resolve(__dirname, "./shared"),
-        path.resolve(__dirname, "./website"),
-        path.resolve(__dirname, "./node_modules"),
-      ],
-      deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**", "website/node_modules_backup/**"],
-    },
-  },
-  build: {
-    outDir: "dist/spa",
-    rollupOptions: {
-      input: {
-        main: path.resolve(__dirname, "index.html"),
-        admin: path.resolve(__dirname, "admin/index.html"),
+      fs: {
+        allow: [
+          path.resolve(__dirname, "."),
+          path.resolve(__dirname, "./client"),
+          path.resolve(__dirname, "./shared"),
+          path.resolve(__dirname, "./website"),
+          path.resolve(__dirname, "./node_modules"),
+        ],
+        deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**", "website/node_modules_backup/**"],
       },
     },
-  },
-  plugins: [react(), expressPlugin()],
-
-
-  resolve: {
-    dedupe: ["react", "react-dom"],
-    alias: {
-      "@": path.resolve(__dirname, "./client"),
-      "@shared": path.resolve(__dirname, "./shared"),
-      "@website": path.resolve(__dirname, "./website"),
+    build: {
+      outDir: "dist/spa",
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, "index.html"),
+          admin: path.resolve(__dirname, "admin/index.html"),
+        },
+      },
     },
-  },
-}));
+    plugins: [react(), expressPlugin()],
+    resolve: {
+      dedupe: ["react", "react-dom"],
+      alias: {
+        "@": path.resolve(__dirname, "./client"),
+        "@shared": path.resolve(__dirname, "./shared"),
+        "@website": path.resolve(__dirname, "./website"),
+      },
+    },
+  };
+});
 
 console.log('Vite config loaded - triggering restart ' + 1712165555); // Finally relative
 function expressPlugin(): Plugin {

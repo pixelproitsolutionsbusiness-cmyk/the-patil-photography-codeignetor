@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════
+   THE PATIL PHOTOGRAPHY — CENTRALIZED DESIGN TOKENS
+   Aesthetic: Dark Luxury Editorial
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ── Core Luxury Palette ──────────────────────────────── */
+  --ink:              #0d0b09;
+  --ink-2:            #1a1410;
+  --ink-3:            #2a2018;
+  --cream:            #f5f0e8;
+  --cream-2:          #faf7f2;
+  --gold:             #c9974a;
+  --gold-2:           #e0b876;
+  --gold-muted:       rgba(201, 151, 74, 0.18);
+  --gold-glow:        rgba(201, 151, 74, 0.15);
+  --body:             #6b5a48;
+  --muted:            #9a8878;
+  --border:           rgba(201, 151, 74, 0.2);
+  --border-faint:     rgba(201, 151, 74, 0.08);
+  --white:            #ffffff;
+  --black:            #000000;
+
+  /* ── Typography ───────────────────────────────────────── */
+  --ff-display:       'DM Serif Display', Georgia, serif;
+  --ff-body:          'Outfit', system-ui, -apple-system, sans-serif;
+  --ff-accent:        'Montserrat', system-ui, sans-serif;
+
+  /* ── Layout & Spacing ─────────────────────────────────── */
+  --max-w:            1200px;
+  --px:               clamp(24px, 5vw, 72px);
+  --section-py:       clamp(72px, 9vw, 120px);
+
+  /* ── Component Aliases: Portfolio & LuxGallery ────────── */
+  --pp-ink:           var(--ink);
+  --pp-ink-2:         var(--ink-2);
+  --pp-ink-3:         var(--ink-3);
+  --pp-cream:         var(--cream);
+  --pp-cream-2:       var(--cream-2);
+  --pp-gold:          var(--gold);
+  --pp-gold-2:        var(--gold-2);
+  --pp-gold-muted:    var(--gold-muted);
+  --pp-body:          var(--body);
+  --pp-muted:         var(--muted);
+  --pp-border:        var(--border);
+
+  /* ── Component Aliases: Quote Form ────────────────────── */
+  --qt-ink:           var(--ink);
+  --qt-ink-2:         var(--ink-2);
+  --qt-cream:         var(--cream);
+  --qt-cream-2:       var(--cream-2);
+  --qt-gold:          var(--gold);
+  --qt-gold-2:        var(--gold-2);
+  --qt-gold-muted:    var(--gold-muted);
+  --qt-gold-glow:     var(--gold-glow);
+  --qt-muted:         var(--muted);
+  --qt-border:        var(--border);
+  --qt-border-faint:  var(--border-faint);
+
+  /* ── Component Aliases: Header & Footer ───────────────── */
+  --hd-ink:           var(--ink);
+  --hd-cream:         var(--cream);
+  --hd-gold:          var(--gold);
+  --hd-gold-2:        var(--gold-2);
+  --ft-ink:           var(--ink);
+  --ft-cream:         var(--cream);
+  --ft-gold:          var(--gold);
+  --ft-gold-2:        var(--gold-2);
+
+  /* ── Component Aliases: Films & Stories ───────────────── */
+  --pf-ink:           var(--ink);
+  --pf-ink-2:         var(--ink-2);
+  --pf-cream:         var(--cream);
+  --pf-gold:          var(--gold);
+  --pf-gold-2:        var(--gold-2);
+  --pf-muted:         var(--muted);
+  --pf-border:        var(--border);
+
+  --ps-ink:           var(--ink);
+  --ps-ink-2:         var(--ink-2);
+  --ps-cream:         var(--cream);
+  --ps-gold:          var(--gold);
+  --ps-gold-2:        var(--gold-2);
+  --ps-muted:         var(--muted);
+  --ps-border:        var(--border);
+
+  /* ── Component Aliases: Contact & Testimonials ────────── */
+  --cnt-ink:          var(--ink);
+  --cnt-ink-2:        var(--ink-2);
+  --cnt-cream:        var(--cream);
+  --cnt-gold:         var(--gold);
+  --cnt-gold-2:       var(--gold-2);
+  --cnt-muted:        var(--muted);
+  --cnt-border:       var(--border);
+
+  --tt-ink:           var(--ink);
+  --tt-ink-2:         var(--ink-2);
+  --tt-cream:         var(--cream);
+  --tt-gold:          var(--gold);
+  --tt-gold-2:        var(--gold-2);
+  --tt-muted:         var(--muted);
+  --tt-border:        var(--border);
+
+  --sm-ink:           var(--ink);
+  --sm-cream:         var(--cream);
+  --sm-gold:          var(--gold);
+  --sm-gold-2:        var(--gold-2);
+  --sm-muted:         var(--muted);
+  --sm-border:        var(--border);
+}

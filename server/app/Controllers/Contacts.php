@@ -28,32 +28,37 @@ class Contacts extends ResourceController
 
     private function sendContactEmail($data)
     {
-        $email = \Config\Services::email();
-
-        $to = 'pixelproitsolutionsbusiness@gmail.com';
-        
-        $settingsModel = new \App\Models\SystemSettingsModel();
-        $settings = $settingsModel->find(1);
-        
-        $fromEmail = !empty($settings['contactEmail']) ? $settings['contactEmail'] : 'noreply@thepatilphotography.com';
-        $fromName = !empty($settings['businessName']) ? $settings['businessName'] : 'The Patil Photography';
-        
-        $email->setFrom($fromEmail, $fromName);
-        $email->setTo($to);
-        if ($settings && !empty($settings['contactEmail'])) {
-            $email->setBCC($settings['contactEmail']);
-        }
-        $email->setSubject('New Contact Message: ' . ($data['subject'] ?? 'No Subject'));
-        
-        $message = "You have received a new message from your website contact form.\n\n";
-        $message .= "Name: " . ($data['name'] ?? 'N/A') . "\n";
-        $message .= "Email: " . ($data['email'] ?? 'N/A') . "\n";
-        $message .= "Subject: " . ($data['subject'] ?? 'N/A') . "\n";
-        $message .= "Message: \n" . ($data['message'] ?? 'N/A') . "\n";
-
-        $email->setMessage($message);
-
         try {
+            $emailConfig = config('Email');
+            if (empty($emailConfig->SMTPUser) || empty($emailConfig->SMTPPass)) {
+                log_message('info', '[Contacts::sendContactEmail] SMTP credentials not set; skipping live email dispatch.');
+                return;
+            }
+
+            $email = \Config\Services::email();
+
+            $to = 'pixelproitsolutionsbusiness@gmail.com';
+            
+            $settingsModel = new \App\Models\SystemSettingsModel();
+            $settings = $settingsModel->find(1);
+            
+            $fromEmail = !empty($settings['contactEmail']) ? $settings['contactEmail'] : 'noreply@thepatilphotography.com';
+            $fromName = !empty($settings['businessName']) ? $settings['businessName'] : 'The Patil Photography';
+            
+            $email->setFrom($fromEmail, $fromName);
+            $email->setTo($to);
+            if ($settings && !empty($settings['contactEmail'])) {
+                $email->setBCC($settings['contactEmail']);
+            }
+            $email->setSubject('New Contact Message: ' . ($data['subject'] ?? 'No Subject'));
+            
+            $message = "You have received a new message from your website contact form.\n\n";
+            $message .= "Name: " . ($data['name'] ?? 'N/A') . "\n";
+            $message .= "Email: " . ($data['email'] ?? 'N/A') . "\n";
+            $message .= "Subject: " . ($data['subject'] ?? 'N/A') . "\n";
+            $message .= "Message: \n" . ($data['message'] ?? 'N/A') . "\n";
+
+            $email->setMessage($message);
             $email->send();
         } catch (\Throwable $e) {
             log_message('error', 'Contact Email failed: ' . $e->getMessage());

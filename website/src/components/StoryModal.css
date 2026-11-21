@@ -9,17 +9,17 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap');
 
 :root {
-  --pp-ink:     #0d0b09;
-  --pp-ink-2:   #161210;
-  --pp-ink-3:   #2a2018;
-  --pp-cream:   #f5f0e8;
-  --pp-gold:    #c9974a;
-  --pp-gold-2:  #e0b876;
-  --pp-muted:   rgba(245, 240, 232, 0.42);
-  --pp-border:  rgba(201, 151, 74, 0.18);
+  --pp-ink:     var(--ink, #0d0b09);
+  --pp-ink-2:   var(--ink-2, #161210);
+  --pp-ink-3:   var(--ink-3, #2a2018);
+  --pp-cream:   var(--cream, #f5f0e8);
+  --pp-gold:    var(--gold, #c9974a);
+  --pp-gold-2:  var(--gold-2, #e0b876);
+  --pp-muted:   var(--muted, rgba(245, 240, 232, 0.42));
+  --pp-border:  var(--border, rgba(201, 151, 74, 0.18));
 
-  --ff-display: 'DM Serif Display', Georgia, serif;
-  --ff-body:    'Outfit', system-ui, sans-serif;
+  --ff-display: var(--ff-display, 'DM Serif Display', Georgia, serif);
+  --ff-body:    var(--ff-body, 'Outfit', system-ui, sans-serif);
 }
 
 @keyframes pp-sm-fade-in {

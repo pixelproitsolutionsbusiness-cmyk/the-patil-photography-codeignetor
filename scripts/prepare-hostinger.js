@@ -72,11 +72,35 @@ async function prepare() {
         await fs.writeFile(indexPath, indexContent);
     }
     
-    // 6.1 Remove redundant .htaccess in api folder to avoid conflicts with root .htaccess
-    const apiHtaccess = path.join(apiPath, '.htaccess');
-    if (existsSync(apiHtaccess)) {
-        await fs.unlink(apiHtaccess);
-        console.log("Removed redundant api/.htaccess");
+    // 6.1 Set up proper api/.htaccess for CodeIgniter 4 routing & static uploads
+    console.log("Writing api/.htaccess...");
+    const apiHtaccessContent = `<IfModule mod_rewrite.c>
+    Options +FollowSymlinks
+    RewriteEngine On
+    RewriteBase ${BASE_PATH}api/
+
+    # 1. If it's a real file (like uploaded images in uploads/), serve directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 2. Redirect Trailing Slashes...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # 3. Rewrite API requests to index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([\\s\\S]*)$ index.php/$1 [L,NC,QSA]
+</IfModule>
+`;
+    await fs.writeFile(path.join(apiPath, '.htaccess'), apiHtaccessContent);
+
+    // 6.2 Copy tribute image if exists
+    const tributeSrc = path.join(root, 'ajit-dada-tribute.png');
+    if (existsSync(tributeSrc)) {
+        await fs.copyFile(tributeSrc, path.join(outPath, 'ajit-dada-tribute.png'));
     }
 
     // 7. Fix index.html (Main Site) for subfolder hosting
@@ -123,22 +147,27 @@ async function prepare() {
   RewriteEngine On
   RewriteBase ${BASE_PATH}
 
-  # 1. Forward API requests to CodeIgniter (in /api folder)
-  # Re-add api/ prefix and use index.php?/ for better compatibility
-  # Added condition to prevent infinite recursion
-  RewriteCond %{REQUEST_URI} !index\.php
+  # 1. Serve existing physical files and directories directly (images, css, js, fonts)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 2. Bridge /uploads to api/uploads
+  RewriteRule ^uploads/(.*)$ api/uploads/$1 [L]
+
+  # 3. Forward API requests to CodeIgniter (in /api folder)
+  RewriteCond %{REQUEST_URI} !index\\.php
   RewriteRule ^api/(.*)$ api/index.php?/api/$1 [L,NC,QSA]
 
-  # 2. Redirect /admin to the admin subfolder's index.html
+  # 4. Redirect /admin to the admin subfolder's index.html
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_URI} ^${BASE_PATH}admin [NC]
   RewriteRule ^admin(.*)$ admin/index.html [L]
 
-  # 3. Handle Main Website SPA (Strict Exclusion of API and Admin)
+  # 5. Handle Main Website SPA (Strict Exclusion of API and Admin)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  # Ensure we NEVER serve index.html for anything in api/ or admin/ folders
   RewriteCond %{REQUEST_URI} !^${BASE_PATH}api/ [NC]
   RewriteCond %{REQUEST_URI} !^${BASE_PATH}admin/ [NC]
   RewriteCond %{REQUEST_URI} !^${BASE_PATH}api$ [NC]
@@ -147,6 +176,23 @@ async function prepare() {
 </IfModule>
 `;
     await fs.writeFile(path.join(outPath, '.htaccess'), htaccess);
+
+    // 8.1 Create admin .htaccess for Admin SPA fallbacks
+    console.log("Creating admin/.htaccess...");
+    const adminPath = path.join(outPath, 'admin');
+    if (existsSync(adminPath)) {
+        const adminHtaccess = `# Admin SPA .htaccess
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase ${BASE_PATH}admin/
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . index.html [L]
+</IfModule>
+`;
+        await fs.writeFile(path.join(adminPath, '.htaccess'), adminHtaccess);
+    }
 
     console.log("\nDone! Build ready in: " + outPath);
     console.log(`To deploy: Upload the contents of 'deploy-hostinger' to your /public_html/${SUBFOLDER} folder.`);

@@ -4,18 +4,18 @@
 ═══════════════════════════════════════════════════════════ */
 
 :root {
-  --ft-ink:    #0d0b09;
-  --ft-ink-2:  #141009;
-  --ft-cream:  #f5f0e8;
-  --ft-gold:   #c9974a;
-  --ft-gold-2: #e0b876;
-  --ft-border: rgba(201,151,74,0.15);
-  --ft-muted:  rgba(245,240,232,0.38);
-  --ft-body:   rgba(245,240,232,0.55);
-  --ft-ff:     'Outfit', system-ui, sans-serif;
-  --ft-display:'DM Serif Display', Georgia, serif;
-  --ft-px:     clamp(24px, 5vw, 72px);
-  --ft-max:    1200px;
+  --ft-ink:     var(--ink, #0d0b09);
+  --ft-ink-2:   var(--ink-2, #141009);
+  --ft-cream:   var(--cream, #f5f0e8);
+  --ft-gold:    var(--gold, #c9974a);
+  --ft-gold-2:  var(--gold-2, #e0b876);
+  --ft-border:  var(--border, rgba(201,151,74,0.15));
+  --ft-muted:   var(--muted, rgba(245,240,232,0.38));
+  --ft-body:    rgba(245,240,232,0.55);
+  --ft-ff:      var(--ff-body, 'Outfit', system-ui, sans-serif);
+  --ft-display: var(--ff-display, 'DM Serif Display', Georgia, serif);
+  --ft-px:      var(--px, clamp(24px, 5vw, 72px));
+  --ft-max:     var(--max-w, 1200px);
 }
 
 /* ── Root ─────────────────────────────────────────────────── */

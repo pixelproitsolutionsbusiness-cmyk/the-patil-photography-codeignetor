@@ -12,7 +12,12 @@ class Team extends ResourceController
 
     public function index()
     {
-        return $this->respond($this->model->orderBy('order', 'ASC')->findAll());
+        $publicOnly = $this->request->getGet('publicOnly');
+        $builder = $this->model;
+        if ($publicOnly === 'true' || $publicOnly === '1') {
+            $builder = $builder->where('status', 'Active');
+        }
+        return $this->respond($builder->orderBy('order', 'ASC')->findAll());
     }
 
     public function create()

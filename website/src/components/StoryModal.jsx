@@ -12,7 +12,15 @@ import "./StoryModal.css";
 const StoryModal = ({ show, onHide, story }) => {
   if (!story) return null;
 
-  const imageCount = story.images?.length ?? 0;
+  const rawImages = story.images || story.gallery || [];
+  const images = Array.isArray(rawImages)
+    ? rawImages.filter(Boolean)
+    : (typeof rawImages === "string" && rawImages.includes("~%~"))
+      ? rawImages.split("~%~").map(s => s.trim()).filter(Boolean)
+      : [rawImages].filter(Boolean);
+
+  const imageCount = images.length;
+  const storyId = story.id || story._id || "details";
 
   return (
     <Modal
@@ -56,8 +64,8 @@ const StoryModal = ({ show, onHide, story }) => {
         {imageCount > 0 && (
           <div className="pp-sm-gallery-wrap">
             <LuxGallery
-              images={story.images}
-              galleryId={`story-${story._id}`}
+              images={images}
+              galleryId={`story-${storyId}`}
             />
           </div>
         )}

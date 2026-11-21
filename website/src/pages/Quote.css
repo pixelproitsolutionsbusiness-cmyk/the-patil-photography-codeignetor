@@ -8,20 +8,20 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap');
 
 :root {
-  --qt-ink:     #0d0b09;
-  --qt-ink-2:   #141009;
-  --qt-cream:   #f5f0e8;
-  --qt-cream-2: #faf7f2;
-  --qt-gold:    #c9974a;
-  --qt-gold-2:  #e0b876;
-  --qt-border:  rgba(201,151,74,0.18);
-  --qt-body-l:  #6b5a48;
+  --qt-ink:     var(--ink, #0d0b09);
+  --qt-ink-2:   var(--ink-2, #141009);
+  --qt-cream:   var(--cream, #f5f0e8);
+  --qt-cream-2: var(--cream-2, #faf7f2);
+  --qt-gold:    var(--gold, #c9974a);
+  --qt-gold-2:  var(--gold-2, #e0b876);
+  --qt-border:  var(--border, rgba(201,151,74,0.18));
+  --qt-body-l:  var(--body, #6b5a48);
   --qt-body-d:  rgba(245,240,232,0.58);
-  --qt-muted:   rgba(245,240,232,0.38);
-  --qt-ff:      'Outfit', system-ui, sans-serif;
-  --qt-display: 'DM Serif Display', Georgia, serif;
-  --qt-px:      clamp(24px, 5vw, 72px);
-  --qt-max:     1200px;
+  --qt-muted:   var(--muted, #9a8878);
+  --qt-ff:      var(--ff-body, 'Outfit', system-ui, sans-serif);
+  --qt-display: var(--ff-display, 'DM Serif Display', Georgia, serif);
+  --qt-px:      var(--px, clamp(24px, 5vw, 72px));
+  --qt-max:     var(--max-w, 1200px);
 }
 
 /* ── Reset ─────────────────────────────────────────────── */

@@ -67,20 +67,35 @@ export default function Quote() {
     e.preventDefault();
     if (submitting) return;
     setSubmitting(true);
+    setSuccessMessage("");
+    setErrorMessage("");
+
     try {
+      const payload = {
+        ...formData,
+        eventEndDate: formData.eventEndDate || formData.eventStartDate,
+        budget: formData.budget !== "" ? Number(formData.budget) : null,
+      };
+
       const res = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
+
+      const data = await res.json().catch(() => ({}));
+
       if (res.ok) {
-        setSuccessMessage("Thank you for your enquiry! We will get back to you within 48 hours.");
+        setSuccessMessage("✦ Thank you for your enquiry! We will get back to you within 48 hours.");
         setFormData(EMPTY_FORM);
       } else {
-        setErrorMessage("Something went wrong. Please try again.");
+        const errText = (data && data.messages && typeof data.messages === "object")
+          ? Object.values(data.messages).join(", ")
+          : (data && data.message ? data.message : "Something went wrong. Please check your details and try again.");
+        setErrorMessage(errText);
       }
     } catch {
-      setErrorMessage("Error submitting. Please try again later.");
+      setErrorMessage("Connection error. Please try again later.");
     } finally {
       setSubmitting(false);
     }
@@ -203,13 +218,13 @@ export default function Quote() {
                       <label htmlFor="eventStartDate" className="qt-label">Event Start Date *</label>
                       <input type="date" id="eventStartDate" name="eventStartDate" className="qt-input"
                         value={formData.eventStartDate} onChange={handleInput}
-                        min="2026-01-11" max="2028-01-11" required />
+                        min={new Date().toISOString().split("T")[0]} required />
                     </div>
                     <div className="qt-group">
                       <label htmlFor="eventEndDate" className="qt-label">Event End Date *</label>
                       <input type="date" id="eventEndDate" name="eventEndDate" className="qt-input"
                         value={formData.eventEndDate} onChange={handleInput}
-                        min="2026-01-11" max="2028-01-11" required />
+                        min={formData.eventStartDate || new Date().toISOString().split("T")[0]} required />
                     </div>
                   </div>
 

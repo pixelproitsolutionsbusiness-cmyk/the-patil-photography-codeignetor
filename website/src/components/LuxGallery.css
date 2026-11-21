@@ -1,7 +1,7 @@
 :root {
-  --pp-gold: #c9974a;
-  --pp-gold-2: #e0b876;
-  --pp-ink: #0d0b09;
+  --pp-gold: var(--gold, #c9974a);
+  --pp-gold-2: var(--gold-2, #e0b876);
+  --pp-ink: var(--ink, #0d0b09);
 }
 
 /* GRID */
@@ -10,11 +10,14 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-auto-rows: 220px;
+  grid-auto-flow: dense;
   gap: 10px;
+  contain: layout;
 }
 
 .pp-gal-item--tall {
   grid-row: span 2;
+  min-height: 450px;
 }
 
 /* CARD */
@@ -24,7 +27,9 @@
   overflow: hidden;
   border-radius: 10px;
   cursor: pointer;
-  background: #000;
+  background: #1a1410;
+  min-height: 220px;
+  transform: translateZ(0);
 }
 
 .pp-gal-item img {
@@ -205,6 +210,14 @@
   .pp-gal-grid {
     grid-template-columns: repeat(2, 1fr);
     grid-auto-rows: 180px;
+  }
+
+  .pp-gal-item {
+    min-height: 180px;
+  }
+
+  .pp-gal-item--tall {
+    min-height: 370px;
   }
 
 }

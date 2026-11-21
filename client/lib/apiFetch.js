@@ -68,34 +68,54 @@ export const apiRequest = (input, init) => {
 export const getImageUrl = (url) => {
   if (!url) return "";
   if (typeof url !== "string") return url;
-  if (url.startsWith("http") || url.startsWith("data:")) return url;
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("//")) return url;
 
-  const siteBase = import.meta.env.BASE_URL || "/";
-  const imageBase = import.meta.env.VITE_IMAGE_BASE_URL || "/uploads"; // Proxy root
-  
-  const SUBFOLDER = siteBase.replace(/\/$/, "");
-  
-  // If it's a database path (starts with uploads/ or /uploads/)
+  const siteBase = (import.meta.env.BASE_URL || "/").trim();
+  const rawApiBase = (typeof import.meta.env.VITE_API_URL === "string" ? import.meta.env.VITE_API_URL : "").trim();
+  const rawImageBase = (typeof import.meta.env.VITE_IMAGE_BASE_URL === "string" ? import.meta.env.VITE_IMAGE_BASE_URL : "").trim();
+
+  // Subfolder e.g. "/stagging" or ""
+  const SUBFOLDER = siteBase.replace(/\/+$/, "");
+
+  // Helper to ensure subfolder prefix without duplicating it
+  const prefixSubfolder = (pathStr) => {
+    if (!pathStr) return pathStr;
+    if (!SUBFOLDER) return pathStr;
+    if (pathStr === SUBFOLDER || pathStr.startsWith(SUBFOLDER + "/")) {
+      return pathStr;
+    }
+    const clean = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
+    return `${SUBFOLDER}${clean}`;
+  };
+
+  // 1. If it's a database upload (uploads/...)
   if (url.startsWith("uploads/") || url.startsWith("/uploads/")) {
     const cleanPath = url.startsWith("/") ? url.substring(1) : url;
-    const finalBase = (imageBase.startsWith("/") && SUBFOLDER) ? `${SUBFOLDER}${imageBase}` : imageBase;
-    const finalBaseUrl = finalBase.endsWith("/") ? finalBase : `${finalBase}/`;
-    return `${finalBaseUrl}${cleanPath.replace(/^uploads\//, "")}`;
+    const uploadRelative = cleanPath.replace(/^uploads\//, "");
+
+    if (rawImageBase) {
+      const baseWithSub = prefixSubfolder(rawImageBase);
+      const normalizedBase = baseWithSub.endsWith("/") ? baseWithSub : `${baseWithSub}/`;
+      return `${normalizedBase}${uploadRelative}`;
+    }
+
+    if (rawApiBase) {
+      const baseWithSub = prefixSubfolder(rawApiBase);
+      const normalizedBase = baseWithSub.endsWith("/") ? baseWithSub : `${baseWithSub}/`;
+      return `${normalizedBase}uploads/${uploadRelative}`;
+    }
+
+    return prefixSubfolder(`/api/uploads/${uploadRelative}`);
   }
 
-  // If it's a static root asset
+  // 2. If it's a static asset (assets/...)
   if (url.startsWith("assets/") || url.startsWith("/assets/")) {
     const cleanPath = url.startsWith("/") ? url.substring(1) : url;
-    const finalBase = SUBFOLDER ? `${SUBFOLDER}/${cleanPath}` : `/${cleanPath}`;
-    return finalBase;
+    return prefixSubfolder(`/${cleanPath}`);
   }
 
-  // Fallback to absolute if it was a slash-lead path
-  if (url.startsWith("/")) {
-    return SUBFOLDER ? `${SUBFOLDER}${url}` : url;
-  }
-  
-  return url;
+  // 3. Fallback for any other relative url
+  return prefixSubfolder(url);
 };
 
 export { };

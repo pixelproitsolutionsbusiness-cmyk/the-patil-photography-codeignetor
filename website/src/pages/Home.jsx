@@ -117,7 +117,34 @@ export default function Home() {
       .then(r => r.json())
       .then(d => {
         const active = Array.isArray(d) ? d.filter(i => i.status === "Active") : [];
-        setGallery(active.slice(0, 16));
+        const extracted = [];
+        active.forEach(item => {
+          if (!item.image) return;
+          if (Array.isArray(item.image)) {
+            item.image.forEach(img => { if (img) extracted.push(img); });
+          } else if (typeof item.image === "string") {
+            if (item.image.includes("~%~")) {
+              item.image.split("~%~").forEach(img => {
+                if (img && img.trim()) extracted.push(img.trim());
+              });
+            } else if (item.image.startsWith("[") && item.image.endsWith("]")) {
+              try {
+                const parsed = JSON.parse(item.image);
+                if (Array.isArray(parsed)) {
+                  parsed.forEach(img => { if (img) extracted.push(img); });
+                } else {
+                  extracted.push(item.image);
+                }
+              } catch (e) {
+                extracted.push(item.image);
+              }
+            } else {
+              extracted.push(item.image);
+            }
+          }
+        });
+        // Display 20 images on the home page
+        setGallery(extracted.slice(0, 20));
       })
       .catch(() => {})
       .finally(() => setLdGallery(false));
@@ -150,7 +177,7 @@ export default function Home() {
   const testimonialsToShow = testimonials.slice(0, 3);
 
   /* Extract image URLs for LuxGallery */
-  const galleryImageUrls = gallery.map(item => getImageUrl(item.image));
+  const galleryImageUrls = gallery;
 
   const SERVICES = [
     { icon: "◉", title: "Wedding Photography", desc: "Full-day coverage from pre-ceremony to reception — every genuine emotion preserved." },
@@ -320,7 +347,7 @@ export default function Home() {
               />
               <div className="pp-center-cta">
                 <Link to="/portfolio" className="pp-btn-ghost pp-btn-ghost--light">
-                  See More Projects
+                  Show More
                 </Link>
               </div>
             </>

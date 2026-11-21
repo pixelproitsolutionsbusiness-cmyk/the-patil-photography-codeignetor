@@ -29,10 +29,8 @@
   --px: clamp(24px, 5vw, 72px);
   --section-py: clamp(72px, 9vw, 120px);
 }
-html,
-*,
-body{
-  scroll-behavior: smooth !important;
+html {
+  scroll-behavior: smooth;
 }
 /* ── Reset & base ───────────────────────────────────────── */
 .pp-main *, .pp-main *::before, .pp-main *::after { box-sizing: border-box; }
@@ -270,10 +268,10 @@ body{
 
 .pp-hero-title {
   font-family: var(--ff-display);
-  font-size: clamp(2.8rem, 7vw, 6.5rem);
+  font-size: clamp(2rem, 4.5vw, 3.8rem);
   font-weight: 400;
   color: var(--cream);
-  line-height: 1.05;
+  line-height: 1.15;
   margin: 0 0 22px;
   max-width: 720px;
   white-space: pre-line;

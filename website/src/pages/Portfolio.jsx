@@ -300,8 +300,21 @@ const Portfolio = () => {
 
   // Extract URLs for LuxGallery
   const imageUrls = filteredImages.flatMap((item) => {
-    const images = Array.isArray(item.image) ? item.image : [item.image];
-    return images.map(img => getImageUrl(img));
+    if (!item.image) return [];
+    if (Array.isArray(item.image)) return item.image.filter(Boolean);
+    if (typeof item.image === "string") {
+      if (item.image.includes("~%~")) {
+        return item.image.split("~%~").map((s) => s.trim()).filter(Boolean);
+      }
+      if (item.image.startsWith("[") && item.image.endsWith("]")) {
+        try {
+          const parsed = JSON.parse(item.image);
+          if (Array.isArray(parsed)) return parsed.filter(Boolean);
+        } catch (e) {}
+      }
+      return [item.image];
+    }
+    return [];
   });
 
   const tabs = [

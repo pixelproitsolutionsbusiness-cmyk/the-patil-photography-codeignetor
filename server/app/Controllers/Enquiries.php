@@ -14,16 +14,52 @@ class Enquiries extends ResourceController
     {
         return $this->respond($this->model->findAll());
     }
-
     public function create()
     {
-        $data = $this->request->getJSON(true);
-        // Handle JSON encoding for arrays if not handled by model
-        if (isset($data['services']) && is_array($data['services'])) {
-            $data['services'] = json_encode($data['services']);
+        $data = null;
+        try {
+            $data = $this->request->getJSON(true);
+        } catch (\Throwable $e) {
+            $raw = $this->request->getBody();
+            if (!empty($raw)) {
+                $data = json_decode($raw, true);
+            }
         }
-        if (isset($data['events']) && is_array($data['events'])) {
-            $data['events'] = json_encode($data['events']);
+        if (empty($data)) {
+            $data = $this->request->getPost() ?: [];
+        }
+
+        // Fallback eventEndDate if not provided
+        if (empty($data['eventEndDate']) && !empty($data['eventStartDate'])) {
+            $data['eventEndDate'] = $data['eventStartDate'];
+        }
+
+        // Sanitize budget for MySQL decimal field
+        if (!isset($data['budget']) || $data['budget'] === '' || $data['budget'] === null) {
+            $data['budget'] = null;
+        } elseif (!is_numeric($data['budget'])) {
+            $data['budget'] = 0.00;
+        }
+
+        // Handle JSON encoding for arrays
+        if (isset($data['services'])) {
+            if (is_array($data['services'])) {
+                $data['services'] = json_encode($data['services']);
+            }
+        } else {
+            $data['services'] = json_encode([]);
+        }
+
+        if (isset($data['events'])) {
+            if (is_array($data['events'])) {
+                $data['events'] = json_encode($data['events']);
+            }
+        } else {
+            $data['events'] = json_encode([]);
+        }
+
+        if (empty($data['status'])) {
+            $data['status'] = 'New';
         }
         
         if ($id = $this->model->insert($data)) {
@@ -75,6 +111,12 @@ class Enquiries extends ResourceController
     private function sendEnquiryEmail($data)
     {
         try {
+            $emailConfig = config('Email');
+            if (empty($emailConfig->SMTPUser) || empty($emailConfig->SMTPPass)) {
+                log_message('info', '[Enquiries::sendEnquiryEmail] SMTP credentials not set; skipping live email dispatch.');
+                return;
+            }
+
             $email = \Config\Services::email();
             $settingsModel = new \App\Models\SystemSettingsModel();
             $settings = $settingsModel->find(1);

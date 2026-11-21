@@ -6,6 +6,7 @@ import ScrollToTop from './components/ScrollToTop.jsx'
 import './lib/apiFetch'
 
 // Import CSS files
+import './styles/variables.css'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import '../public/assets/css/main.css'
 import '../public/assets/vendor/bootstrap-icons/bootstrap-icons.css'

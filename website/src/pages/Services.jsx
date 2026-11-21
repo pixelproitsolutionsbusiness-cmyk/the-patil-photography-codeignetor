@@ -1,10 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSettings } from '../hooks/useSettings';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PageHero from '../components/PageHero';
 
-const servicesList = [
+const defaultServicesList = [
   {
     id: 1,
     title: 'Commercial Photography',
@@ -46,9 +46,36 @@ const servicesList = [
 const Services = () => {
   const { settings } = useSettings();
   const businessName = settings?.businessName || "Photography";
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     document.body.className = 'services-page';
+
+    fetch('/api/services')
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          const active = data.filter(s => s.status === 'Active');
+          if (active.length > 0) {
+            setServices(active.map((s, idx) => ({
+              id: s.id || s._id || idx + 1,
+              title: s.name,
+              description: s.description || 'Professional photography and cinematic excellence tailored to your occasion.',
+              cta: s.category === 'video' ? '/films' : '/quote',
+              category: s.category || 'photography'
+            })));
+            return;
+          }
+        }
+        setServices(defaultServicesList);
+      })
+      .catch(err => {
+        console.error("Error fetching services:", err);
+        setServices(defaultServicesList);
+      })
+      .finally(() => setLoading(false));
+
     return () => {
       document.body.className = '';
     };
@@ -79,17 +106,34 @@ const Services = () => {
 
             {/* Modern Service Cards Grid */}
             <div className="row g-4 mb-5">
-              {servicesList.map((s, idx) => (
-                <div key={s.id} className={`col-lg-4 col-md-6 ${idx === 0 ? 'featured-service' : ''}`} data-aos="fade-up" data-aos-delay={100 + idx * 100}>
+              {loading ? (
+                <div className="col-12 text-center py-5">
+                  <div className="spinner-border text-warning" role="status">
+                    <span className="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              ) : services.map((s, idx) => (
+                <div key={s.id || idx} className={`col-lg-4 col-md-6 ${idx === 0 ? 'featured-service' : ''}`} data-aos="fade-up" data-aos-delay={100 + (idx % 6) * 100}>
                   <div className={`service-card-modern ${idx === 0 ? 'featured' : ''}`}>
-                    <div className="service-number">0{s.id}</div>
+                    <div className="service-number">{String(idx + 1).padStart(2, '0')}</div>
                     <div className="service-icon">
-                      {s.id === 1 && <i className="bi bi-building" />}
-                      {s.id === 2 && <i className="bi bi-heart" />}
-                      {s.id === 3 && <i className="bi bi-person-circle" />}
-                      {s.id === 4 && <i className="bi bi-box" />}
-                      {s.id === 5 && <i className="bi bi-film" />}
-                      {s.id === 6 && <i className="bi bi-magic" />}
+                      {s.category === 'drone' ? (
+                        <i className="bi bi-airplane" />
+                      ) : s.category === 'video' ? (
+                        <i className="bi bi-film" />
+                      ) : idx % 6 === 0 ? (
+                        <i className="bi bi-camera" />
+                      ) : idx % 6 === 1 ? (
+                        <i className="bi bi-heart" />
+                      ) : idx % 6 === 2 ? (
+                        <i className="bi bi-person-circle" />
+                      ) : idx % 6 === 3 ? (
+                        <i className="bi bi-images" />
+                      ) : idx % 6 === 4 ? (
+                        <i className="bi bi-film" />
+                      ) : (
+                        <i className="bi bi-magic" />
+                      )}
                     </div>
                     <h3>{s.title}</h3>
                     <p>{s.description}</p>

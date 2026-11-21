@@ -61,43 +61,54 @@ const patchFetch = () => {
 export const getImageUrl = (url) => {
   if (!url) return "";
   if (typeof url !== "string") return url;
-  if (url.startsWith("http") || url.startsWith("data:")) return url;
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("//")) return url;
 
-  const siteBase = import.meta.env.BASE_URL || "/";
-  const apiBase = import.meta.env.VITE_API_URL || "/api/";
-  const imageBase = import.meta.env.VITE_IMAGE_BASE_URL; // Priority for uploads
-  
-  const SUBFOLDER = siteBase.replace(/\/$/, "");
-  const apiBaseUrl = apiBase.endsWith("/") ? apiBase : `${apiBase}/`;
-  const imageBaseUrl = imageBase ? (imageBase.endsWith("/") ? imageBase : `${imageBase}/`) : null;
+  const siteBase = (import.meta.env.BASE_URL || "/").trim();
+  const rawApiBase = (typeof import.meta.env.VITE_API_URL === "string" ? import.meta.env.VITE_API_URL : "").trim();
+  const rawImageBase = (typeof import.meta.env.VITE_IMAGE_BASE_URL === "string" ? import.meta.env.VITE_IMAGE_BASE_URL : "").trim();
 
-  // 1. If it's a database upload, use the IMAGE base or fallback to API base
+  // Subfolder e.g. "/stagging" or ""
+  const SUBFOLDER = siteBase.replace(/\/+$/, "");
+
+  // Helper to ensure subfolder prefix without duplicating it
+  const prefixSubfolder = (pathStr) => {
+    if (!pathStr) return pathStr;
+    if (!SUBFOLDER) return pathStr;
+    if (pathStr === SUBFOLDER || pathStr.startsWith(SUBFOLDER + "/")) {
+      return pathStr;
+    }
+    const clean = pathStr.startsWith("/") ? pathStr : `/${pathStr}`;
+    return `${SUBFOLDER}${clean}`;
+  };
+
+  // 1. If it's a database upload (uploads/...)
   if (url.startsWith("uploads/") || url.startsWith("/uploads/")) {
     const cleanPath = url.startsWith("/") ? url.substring(1) : url;
-    // Use dedicated image base if provided, otherwise fallback to API base
-    if (imageBaseUrl) {
-      // If imageBaseUrl is relative (starts with /), add the subfolder
-      const finalBase = (imageBaseUrl.startsWith("/") && SUBFOLDER) ? `${SUBFOLDER}${imageBaseUrl}` : imageBaseUrl;
-      return `${finalBase}${cleanPath.replace(/^uploads\//, "")}`;
+    const uploadRelative = cleanPath.replace(/^uploads\//, "");
+
+    if (rawImageBase) {
+      const baseWithSub = prefixSubfolder(rawImageBase);
+      const normalizedBase = baseWithSub.endsWith("/") ? baseWithSub : `${baseWithSub}/`;
+      return `${normalizedBase}${uploadRelative}`;
     }
-    // Fallback to API base
-    const finalApiBase = (apiBaseUrl.startsWith("/") && SUBFOLDER) ? `${SUBFOLDER}${apiBaseUrl}` : apiBaseUrl;
-    return `${finalApiBase}${cleanPath}`;
+
+    if (rawApiBase) {
+      const baseWithSub = prefixSubfolder(rawApiBase);
+      const normalizedBase = baseWithSub.endsWith("/") ? baseWithSub : `${baseWithSub}/`;
+      return `${normalizedBase}uploads/${uploadRelative}`;
+    }
+
+    return prefixSubfolder(`/api/uploads/${uploadRelative}`);
   }
 
-  // 2. If it's a static asset (assets/...), use the site base
+  // 2. If it's a static asset (assets/...)
   if (url.startsWith("assets/") || url.startsWith("/assets/")) {
     const cleanPath = url.startsWith("/") ? url.substring(1) : url;
-    const siteBaseUrl = siteBase.endsWith("/") ? siteBase : `${siteBase}/`;
-    return `${siteBaseUrl}${cleanPath}`;
+    return prefixSubfolder(`/${cleanPath}`);
   }
 
-  // Fallback
-  const siteBaseUrl = siteBase.endsWith("/") ? siteBase : `${siteBase}/`;
-  if (url.startsWith("/")) {
-    return `${siteBaseUrl}${url.substring(1)}`;
-  }
-  return `${siteBaseUrl}${url}`;
+  // 3. Fallback for any other relative url
+  return prefixSubfolder(url);
 };
 
 patchFetch();

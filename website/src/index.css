@@ -1,3 +1,6 @@
+/* Import Centralized CSS Variables */
+@import './styles/variables.css';
+
 /* Import Bootstrap CSS */
 @import 'bootstrap/dist/css/bootstrap.min.css';
 

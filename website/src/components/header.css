@@ -8,15 +8,15 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap');
 
 :root {
-  --hd-ink:       #0d0b09;
-  --hd-cream:     #f5f0e8;
-  --hd-gold:      #c9974a;
-  --hd-gold-2:    #e0b876;
-  --hd-border:    rgba(201,151,74,0.2);
-  --hd-ff-body:   'Outfit', system-ui, sans-serif;
+  --hd-ink:       var(--ink, #0d0b09);
+  --hd-cream:     var(--cream, #f5f0e8);
+  --hd-gold:      var(--gold, #c9974a);
+  --hd-gold-2:    var(--gold-2, #e0b876);
+  --hd-border:    var(--border, rgba(201,151,74,0.2));
+  --hd-ff-body:   var(--ff-body, 'Outfit', system-ui, sans-serif);
   --hd-height:    80px;
   --hd-height-sm: 64px;
-  --hd-px:        clamp(24px, 5vw, 72px);
+  --hd-px:        var(--px, clamp(24px, 5vw, 72px));
 }
 
 /* ── Root ─────────────────────────────────────────────────── */
