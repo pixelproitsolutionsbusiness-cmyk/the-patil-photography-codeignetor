@@ -1,28 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import StoryModal from "../components/StoryModal";
 import PageHero from "../components/PageHero";
-import { getImageUrl } from "../lib/apiFetch";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
+import { useStories } from "../hooks/useStories";
 import "./stories.css";
 
 export default function Stories() {
-  const [stories,       setStories]       = useState([]);
-  const [loading,       setLoading]       = useState(true);
+  const { stories, loading } = useStories();
   const [showModal,     setShowModal]     = useState(false);
   const [selectedStory, setSelectedStory] = useState(null);
-
-  useEffect(() => {
-    fetch("/api/love-stories")
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data))
-          setStories(data.filter((s) => s.status === "Active").sort((a, b) => (a.order || 0) - (b.order || 0)));
-      })
-      .catch((err) => console.error("Error fetching love stories:", err))
-      .finally(() => setLoading(false));
-  }, []);
 
   const openStory = (story) => {
     setSelectedStory({ ...story, subtitle: story.location, images: story.gallery || [] });
@@ -89,7 +78,7 @@ export default function Stories() {
                   >
                     {/* thumbnail */}
                     <div className="ps-card-thumb">
-                      <img src={getImageUrl(story.thumbnail)} alt={story.title} loading="lazy" />
+                      <ImageWithFallback src={story.thumbnail} alt={story.title} loading="lazy" />
                       <div className="ps-card-veil" />
 
                       {/* hover cta */}

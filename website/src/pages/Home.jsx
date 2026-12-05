@@ -5,8 +5,13 @@ import Footer from "../components/Footer";
 import StoryModal from "../components/StoryModal";
 import TributeModal from "../components/TributeModal";
 import LuxGallery from "../components/LuxGallery";
+import ImageWithFallback from "../components/common/ImageWithFallback";
 import { useSettings } from "../hooks/useSettings";
-import { getImageUrl } from "../lib/apiFetch";
+import { useSliders } from "../hooks/useSliders";
+import { useStories } from "../hooks/useStories";
+import { useGallery } from "../hooks/useGallery";
+import { useTestimonials } from "../hooks/useTestimonials";
+import { getImageUrl } from "../lib/apiClient";
 import "../styles/home.css";
 
 /* ─── tiny helpers ─────────────────────────────────────────── */
@@ -67,105 +72,30 @@ export default function Home() {
   const { settings } = useSettings();
   const businessName = settings?.businessName || "Photography";
 
-  /* data */
-  const [slides, setSlides] = useState([]);
-  const [stories, setStories] = useState([]);
-  const [testimonials, setTestimonials] = useState([]);
-  const [gallery, setGallery] = useState([]);
+  /* custom business data hooks */
+  const GALLERY_LIMIT = 28;
+  const { sliders: slides, loading: ldSlider } = useSliders();
+  const { stories, loading: ldStories } = useStories();
+  const { testimonials, loading: ldTestimonials } = useTestimonials();
+  const { images: gallery, loading: ldGallery } = useGallery(GALLERY_LIMIT);
 
-  /* ui */
+  /* ui state */
   const [slideIdx, setSlideIdx] = useState(0);
+  const loadedSlides = useRef(new Set([0]));
   const [selectedStory, setSelectedStory] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showTribute, setShowTribute] = useState(false);
 
-  /* loading flags */
-  const [ldSlider, setLdSlider] = useState(true);
-  const [ldStories, setLdStories] = useState(true);
-  const [ldTestimonials, setLdTestimonials] = useState(true);
-  const [ldGallery, setLdGallery] = useState(true);
-
   /* overall page loading */
-  const [pageLoading, setPageLoading] = useState(true);
+  const pageLoading = ldSlider && ldStories && ldTestimonials && ldGallery;
 
-  /* ── fetch ── */
+  /* tribute popup on initial visit */
   useEffect(() => {
-    fetch("/api/slider")
-      .then(r => r.json())
-      .then(d => setSlides(Array.isArray(d) ? d.filter(s => s.status === "Active").sort((a, b) => (a.order || 0) - (b.order || 0)) : []))
-      .catch(() => { })
-      .finally(() => setLdSlider(false));
-
-    fetch("/api/love-stories")
-      .then(r => r.json())
-      .then(d => setStories(Array.isArray(d) ? d.filter(s => s.status === "Active").sort((a, b) => (a.order || 0) - (b.order || 0)) : []))
-      .catch(() => { })
-      .finally(() => setLdStories(false));
-
-    fetch("/api/testimonials?type=active")
-      .then(r => r.json())
-      .then(d => {
-        const mapped = Array.isArray(d) ? d.map(item => ({
-          ...item,
-          coupleName: item.name || item.coupleName || "",
-          location: item.role || item.location || "",
-          fullDescription: item.text || item.fullDescription || ""
-        })) : [];
-        mapped.sort((a, b) => (parseInt(a.order) || 0) - (parseInt(b.order) || 0));
-        setTestimonials(mapped);
-      })
-      .catch(() => { })
-      .finally(() => setLdTestimonials(false));
-
-    fetch("/api/gallery")
-      .then(r => r.json())
-      .then(d => {
-        const active = Array.isArray(d) ? d.filter(i => i.status === "Active") : [];
-        const extracted = [];
-        active.forEach(item => {
-          if (!item.image) return;
-          if (Array.isArray(item.image)) {
-            item.image.forEach(img => { if (img) extracted.push(img); });
-          } else if (typeof item.image === "string") {
-            if (item.image.includes("~%~")) {
-              item.image.split("~%~").forEach(img => {
-                if (img && img.trim()) extracted.push(img.trim());
-              });
-            } else if (item.image.startsWith("[") && item.image.endsWith("]")) {
-              try {
-                const parsed = JSON.parse(item.image);
-                if (Array.isArray(parsed)) {
-                  parsed.forEach(img => { if (img) extracted.push(img); });
-                } else {
-                  extracted.push(item.image);
-                }
-              } catch (e) {
-                extracted.push(item.image);
-              }
-            } else {
-              extracted.push(item.image);
-            }
-          }
-        });
-        // Display 20 images on the home page
-        setGallery(extracted.slice(0, 20));
-      })
-      .catch(() => { })
-      .finally(() => setLdGallery(false));
-
-    /* tribute popup */
     if (!localStorage.getItem("popupClosed")) {
       const t = setTimeout(() => setShowTribute(true), 1500);
       return () => clearTimeout(t);
     }
   }, []);
-
-  /* check if all loading is complete */
-  useEffect(() => {
-    if (!ldSlider && !ldStories && !ldTestimonials && !ldGallery) {
-      setPageLoading(false);
-    }
-  }, [ldSlider, ldStories, ldTestimonials, ldGallery]);
 
   /* ── auto slide ── */
   useEffect(() => {
@@ -180,8 +110,8 @@ export default function Home() {
   const storiesToShow = stories.slice(0, 3);
   const testimonialsToShow = testimonials.slice(0, 3);
 
-  /* Extract image URLs for LuxGallery */
-  const galleryImageUrls = gallery;
+  /* Extract image URLs for LuxGallery (strictly limited to GALLERY_LIMIT for design balance & performance) */
+  const galleryImageUrls = (gallery || []).slice(0, GALLERY_LIMIT);
 
   const SERVICES = [
     { icon: "◉", title: "Wedding Photography", desc: "Full-day coverage from pre-ceremony to reception — every genuine emotion preserved." },
@@ -216,11 +146,24 @@ export default function Home() {
         {/* ══ HERO ══════════════════════════════════════════════ */}
         <section className="pp-hero">
           {!ldSlider && slides.length > 0 ? (
-            slides.map((s, i) => (
-              <div key={i} className={`pp-hero-bg ${i === slideIdx ? "active" : ""}`}>
-                <img src={getImageUrl(s.image)} alt={s.title} />
-              </div>
-            ))
+            slides.map((s, i) => {
+              // Only download the current + next slide (and any already shown) — not all slides at once
+              const isNext = i === (slideIdx + 1) % slides.length;
+              if (i === slideIdx || isNext) loadedSlides.current.add(i);
+              const shouldLoad = loadedSlides.current.has(i);
+              return (
+                <div key={i} className={`pp-hero-bg ${i === slideIdx ? "active" : ""}`}>
+                  {shouldLoad && (
+                    <img
+                      src={getImageUrl(s.image)}
+                      alt={s.title}
+                      decoding="async"
+                      fetchpriority={i === 0 ? "high" : "low"}
+                    />
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className="pp-hero-bg active">
               <img src={getImageUrl("assets/img/HomePage/website_4.webp")} alt="hero" />
@@ -271,7 +214,7 @@ export default function Home() {
         {/* ══ ABOUT ═════════════════════════════════════════════ */}
         <section className="pp-about">
           <div className="pp-about-img-col">
-            <img src={getImageUrl("assets/img/HomePage/website_1.webp")} alt="about" />
+            <ImageWithFallback src="/assets/img/HomePage/website_1.webp" alt="about" />
             <div className="pp-about-badge">
               <span className="badge-num">300+</span>
               <span className="badge-label">Happy Couples</span>
@@ -329,10 +272,10 @@ export default function Home() {
           {ldGallery ? (
             /* Skeleton matches pp-gal-grid 4-col layout */
             <div className="pp-gallery-skel-wrap">
-              {Array.from({ length: 8 }).map((_, i) => (
+              {Array.from({ length: 7 }).map((_, i) => (
                 <div
                   key={i}
-                  className={`pp-gallery-skel${i === 0 || i === 4 ? " pp-gallery-skel--tall" : ""}`}
+                  className={`pp-gallery-skel${i === 0 ? " pp-gallery-skel--tall" : ""}`}
                 />
               ))}
             </div>
@@ -395,7 +338,7 @@ export default function Home() {
                     tabIndex={0}
                     onKeyDown={e => e.key === "Enter" && openStory(story)}
                   >
-                    <img src={getImageUrl(story.thumbnail)} alt={story.title} />
+                    <ImageWithFallback src={story.thumbnail} alt={story.title} />
                     <div className="pp-story-veil" />
                     <div className="pp-story-info">
                       <span className="pp-story-loc">{story.location}</span>
@@ -441,6 +384,8 @@ export default function Home() {
                         src={getImageUrl(t.thumbnail) || "https://placehold.co/80x80?text=♥"}
                         alt={t.coupleName}
                         className="pp-testi-avatar"
+                        loading="lazy"
+                        decoding="async"
                       />
                       <div>
                         <strong className="pp-testi-name">{t.coupleName}</strong>
@@ -497,7 +442,7 @@ export default function Home() {
                 rel="noreferrer"
                 className="pp-insta-item"
               >
-                <img src={getImageUrl(src)} alt="Instagram post" />
+                <img src={getImageUrl(src)} alt="Instagram post" loading="lazy" decoding="async" />
               </a>
             ))}
           </div>

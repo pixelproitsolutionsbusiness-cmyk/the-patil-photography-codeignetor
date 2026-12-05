@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { getImageUrl } from "../lib/apiFetch";
+import { apiClient } from "../lib/apiClient";
+import { ImageWithFallback } from "./common/ImageWithFallback";
 
 const TributeModal = ({ isOpen, onClose }) => {
     const [show, setShow] = useState(false);
@@ -22,9 +23,8 @@ const TributeModal = ({ isOpen, onClose }) => {
     useEffect(() => {
         const fetchPopup = async () => {
             try {
-                const res = await fetch('/api/popup');
-                if (res.ok) {
-                    const popupData = await res.json();
+                const popupData = await apiClient.get('/api/popup');
+                if (popupData) {
                     setData(popupData);
                 }
             } catch (error) {
@@ -184,8 +184,8 @@ const TributeModal = ({ isOpen, onClose }) => {
                 {data.image && (
                     <div style={styles.imageWrapper}>
                         <div style={styles.imageContainer}>
-                            <img
-                                src={getImageUrl(data.image)}
+                            <ImageWithFallback
+                                src={data.image}
                                 alt={data.title || "Popup"}
                                 style={styles.image}
                             />

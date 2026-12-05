@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
 import { useSettings } from "../hooks/useSettings";
+import { enquiryService } from "../services/enquiryService";
 import "./contact.css";
 
 /* ═══════════════════════════════════════════════════════════
@@ -56,24 +57,15 @@ export default function Contact() {
     setStatus({ type: "", message: "" });
 
     try {
-      const res = await fetch("/api/contacts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+      await enquiryService.submitContact(formData);
+      setStatus({
+        type: "success",
+        message: "✦ Thank you for reaching out — we'll respond shortly.",
       });
-
-      if (res.ok) {
-        setStatus({
-          type: "success",
-          message: "✦ Thank you for reaching out — we'll respond shortly.",
-        });
-        setFormData({ name: "", email: "", subject: "", message: "" });
-        setTimeout(() => setStatus({ type: "", message: "" }), 5000);
-      } else {
-        setStatus({ type: "error", message: "✗ Something went wrong. Please try again." });
-      }
-    } catch {
-      setStatus({ type: "error", message: "✗ Connection error. Please try again." });
+      setFormData({ name: "", email: "", subject: "", message: "" });
+      setTimeout(() => setStatus({ type: "", message: "" }), 5000);
+    } catch (err) {
+      setStatus({ type: "error", message: err.message || "✗ Something went wrong. Please try again." });
     } finally {
       setSubmitting(false);
     }

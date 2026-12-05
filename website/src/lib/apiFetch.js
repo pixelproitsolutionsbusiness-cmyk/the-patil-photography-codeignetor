@@ -92,13 +92,9 @@ export const getImageUrl = (url) => {
       return `${normalizedBase}${uploadRelative}`;
     }
 
-    if (rawApiBase) {
-      const baseWithSub = prefixSubfolder(rawApiBase);
-      const normalizedBase = baseWithSub.endsWith("/") ? baseWithSub : `${baseWithSub}/`;
-      return `${normalizedBase}uploads/${uploadRelative}`;
-    }
-
-    return prefixSubfolder(`/api/uploads/${uploadRelative}`);
+    return SUBFOLDER
+      ? prefixSubfolder(`/api/uploads/${uploadRelative}`)
+      : `/uploads/${uploadRelative}`;
   }
 
   // 2. If it's a static asset (assets/...)

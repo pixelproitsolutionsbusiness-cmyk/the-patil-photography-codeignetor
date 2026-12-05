@@ -4,6 +4,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
 import { useSettings } from "../hooks/useSettings";
+import { enquiryService } from "../services/enquiryService";
 import "./Quote.css";
 
 const EVENTS   = ["Haldi", "Mehendi", "Sangeet", "Wedding", "Reception", "Engagement", "Prewedding", "Other"];
@@ -71,31 +72,11 @@ export default function Quote() {
     setErrorMessage("");
 
     try {
-      const payload = {
-        ...formData,
-        eventEndDate: formData.eventEndDate || formData.eventStartDate,
-        budget: formData.budget !== "" ? Number(formData.budget) : null,
-      };
-
-      const res = await fetch("/api/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok) {
-        setSuccessMessage("✦ Thank you for your enquiry! We will get back to you within 48 hours.");
-        setFormData(EMPTY_FORM);
-      } else {
-        const errText = (data && data.messages && typeof data.messages === "object")
-          ? Object.values(data.messages).join(", ")
-          : (data && data.message ? data.message : "Something went wrong. Please check your details and try again.");
-        setErrorMessage(errText);
-      }
-    } catch {
-      setErrorMessage("Connection error. Please try again later.");
+      await enquiryService.submitEnquiry(formData);
+      setSuccessMessage("✦ Thank you for your enquiry! We will get back to you within 48 hours.");
+      setFormData(EMPTY_FORM);
+    } catch (err) {
+      setErrorMessage(err.message || "Something went wrong. Please check your details and try again.");
     } finally {
       setSubmitting(false);
     }

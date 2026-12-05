@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import LuxGallery from "../components/LuxGallery";
 import PageHero from "../components/PageHero";
-import { getImageUrl } from "../lib/apiFetch";
+import { getImageUrl } from "../lib/apiClient";
+import { galleryService, normalizeImageField } from "../services/galleryService";
 import "./portfolio.css";
 
 /* ═══════════════════════════════════════════════════════════
@@ -256,40 +257,37 @@ function SkeletonGrid() {
    MAIN COMPONENT
 ══════════════════════════════════════════════════════════ */
 const Portfolio = () => {
+  const PORTFOLIO_BATCH = 28;
   const [portfolioImages, setPortfolioImages] = useState([]);
   const [categories, setCategories] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [visibleCount, setVisibleCount] = useState(PORTFOLIO_BATCH);
   const [loading, setLoading] = useState(true);
 
-  /* ── Fetch data ─────────────────────────────────────────── */
+  // Reset visible count when switching category
   useEffect(() => {
+    setVisibleCount(PORTFOLIO_BATCH);
+  }, [activeCategory]);
+
+  /* ── Fetch data using galleryService ────────────────────── */
+  useEffect(() => {
+    let mounted = true;
     const fetchData = async () => {
       try {
-        const [galleryRes, typesRes] = await Promise.all([
-          fetch("/api/gallery"),
-          fetch("/api/event-types"),
-        ]);
-        const galleryData = await galleryRes.json();
-        const typesData = await typesRes.json();
-
-        const activeItems = galleryData.filter(
-          (item) => item.status === "Active"
-        );
-        setPortfolioImages(activeItems);
-
-        const usedCategories = new Set(
-          activeItems.map((item) => item.category)
-        );
-        setCategories(
-          typesData.filter((t) => t.isActive && usedCategories.has(t.name))
-        );
+        setLoading(true);
+        const { items, categories: cats } = await galleryService.getPortfolioData();
+        if (mounted) {
+          setPortfolioImages(items);
+          setCategories(cats);
+        }
       } catch (err) {
-        console.error(err);
+        console.error("Error loading portfolio:", err);
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
     fetchData();
+    return () => { mounted = false; };
   }, []);
 
   /* ── Derived state ──────────────────────────────────────── */
@@ -298,24 +296,10 @@ const Portfolio = () => {
       ? portfolioImages
       : portfolioImages.filter((img) => img.category === activeCategory);
 
-  // Extract URLs for LuxGallery
-  const imageUrls = filteredImages.flatMap((item) => {
-    if (!item.image) return [];
-    if (Array.isArray(item.image)) return item.image.filter(Boolean);
-    if (typeof item.image === "string") {
-      if (item.image.includes("~%~")) {
-        return item.image.split("~%~").map((s) => s.trim()).filter(Boolean);
-      }
-      if (item.image.startsWith("[") && item.image.endsWith("]")) {
-        try {
-          const parsed = JSON.parse(item.image);
-          if (Array.isArray(parsed)) return parsed.filter(Boolean);
-        } catch (e) {}
-      }
-      return [item.image];
-    }
-    return [];
-  });
+  // Extract URLs for LuxGallery via normalized service
+  const allImageUrls = filteredImages.flatMap((item) => normalizeImageField(item.image));
+  const imageUrls = allImageUrls.slice(0, visibleCount);
+  const hasMore = allImageUrls.length > visibleCount;
 
   const tabs = [
     { id: "All", label: "All" },
@@ -414,6 +398,17 @@ const Portfolio = () => {
                 images={imageUrls}
                 galleryId={`portfolio-${activeCategory}`}
               />
+              {hasMore && (
+                <div style={{ textAlign: "center", marginTop: 40 }}>
+                  <button
+                    type="button"
+                    className="pp-btn-ghost pp-btn-ghost--light"
+                    onClick={() => setVisibleCount((prev) => prev + PORTFOLIO_BATCH)}
+                  >
+                    Load More Photos ({allImageUrls.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <p style={S.empty}>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useSettings } from "../hooks/useSettings";
-import { getImageUrl } from "../lib/apiFetch";
+import ImageWithFallback from "./common/ImageWithFallback";
 import "./header.css";
 
 const NAV_LINKS = [
@@ -54,11 +54,11 @@ export default function Header() {
 
         {/* ── LOGO ── */}
         <Link to="/" className="hd-logo" onClick={() => setMobileOpen(false)}>
-          {settings?.primaryLogo ? (
-            <img src={getImageUrl(settings.primaryLogo)} alt={settings?.businessName || "Logo"} />
-          ) : (
-            <img src={getImageUrl("assets/img/logo.PNG")} alt="Logo" />
-          )}
+          <ImageWithFallback
+            src={settings?.primaryLogo || "assets/img/logo.PNG"}
+            fallbackSrc="assets/img/logo.PNG"
+            alt={settings?.businessName || "Logo"}
+          />
         </Link>
 
         {/* ── DESKTOP NAV ── */}

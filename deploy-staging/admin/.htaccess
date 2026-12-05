@@ -1,0 +1,9 @@
+# Admin SPA .htaccess
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /stagging/admin/
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . index.html [L]
+</IfModule>

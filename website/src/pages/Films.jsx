@@ -3,52 +3,16 @@ import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
-import { getImageUrl } from "../lib/apiFetch";
+import { getImageUrl } from "../lib/apiClient";
+import { useFilms } from "../hooks/useFilms";
+import { getYouTubeId } from "../services/filmService";
 import "./films.css";
-
-/* ─── helpers ──────────────────────────────────────────── */
-const getYouTubeId = (url) => {
-  if (!url) return "";
-  const regExp =
-    /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/ ]{11})/;
-  const match = url.match(regExp);
-  return match ? match[1] : "";
-};
 
 /* ─── component ────────────────────────────────────────── */
 export default function Films() {
-  const [films,          setFilms]          = useState([]);
-  const [categories,     setCategories]     = useState([]);
+  const { films, categories, loading } = useFilms();
   const [activeCategory, setActiveCategory] = useState("All");
-  const [loading,        setLoading]        = useState(true);
   const [lightboxUrl,    setLightboxUrl]    = useState(null);
-
-  /* fetch */
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [filmsRes, typesRes] = await Promise.all([
-          fetch("/api/films"),
-          fetch("/api/event-types"),
-        ]);
-        const filmsData = await filmsRes.json();
-        const typesData = await typesRes.json();
-
-        const activeFilms = filmsData.filter((f) => f.status === "Active");
-        setFilms(activeFilms);
-
-        const usedCategories = new Set(activeFilms.map((f) => f.category));
-        setCategories(
-          typesData.filter((t) => t.isActive && usedCategories.has(t.name))
-        );
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
 
   /* close lightbox on Escape */
   useEffect(() => {

@@ -37,7 +37,7 @@
 .hd-solid {
   height: var(--hd-height-sm);
   background: rgba(13,11,9,0.97);
-  backdrop-filter: blur(16px);
+  /* backdrop-filter removed: invisible at 97% opacity but forced a full repaint on every scroll frame */
   border-bottom: 1px solid var(--hd-border);
   box-shadow: 0 4px 24px rgba(13,11,9,0.4);
 }

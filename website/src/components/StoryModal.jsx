@@ -1,6 +1,7 @@
 import React from "react";
 import Modal from "react-bootstrap/Modal";
 import LuxGallery from "./LuxGallery";
+import { normalizeImageField } from "../services/galleryService";
 import "./StoryModal.css";
 
 /* ═══════════════════════════════════════════════════════════
@@ -12,12 +13,7 @@ import "./StoryModal.css";
 const StoryModal = ({ show, onHide, story }) => {
   if (!story) return null;
 
-  const rawImages = story.images || story.gallery || [];
-  const images = Array.isArray(rawImages)
-    ? rawImages.filter(Boolean)
-    : (typeof rawImages === "string" && rawImages.includes("~%~"))
-      ? rawImages.split("~%~").map(s => s.trim()).filter(Boolean)
-      : [rawImages].filter(Boolean);
+  const images = normalizeImageField(story.images || story.gallery);
 
   const imageCount = images.length;
   const storyId = story.id || story._id || "details";

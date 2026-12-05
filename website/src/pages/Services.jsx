@@ -1,81 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useSettings } from '../hooks/useSettings';
+import { useServices } from '../hooks/useServices';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import PageHero from '../components/PageHero';
-
-const defaultServicesList = [
-  {
-    id: 1,
-    title: 'Commercial Photography',
-    description: 'High-quality photography for businesses, products and marketing.',
-    cta: '/service-details'
-  },
-  {
-    id: 2,
-    title: 'Wedding & Events',
-    description: 'Capture memorable wedding and event moments with storytelling approach.',
-    cta: '/service-details'
-  },
-  {
-    id: 3,
-    title: 'Editorial & Portraits',
-    description: 'Portraits and editorial shoots tailored to your brand or personal style.',
-    cta: '/service-details'
-  },
-  {
-    id: 4,
-    title: 'Product Photography',
-    description: 'Clean, consistent product images ideal for e-commerce and catalogs.',
-    cta: '/service-details'
-  },
-  {
-    id: 5,
-    title: 'Cinematography & Films',
-    description: 'Short films and promotional videos to showcase your story.',
-    cta: '/films'
-  },
-  {
-    id: 6,
-    title: 'Retouching & Post-Production',
-    description: 'Professional retouching and color grading services.',
-    cta: '/service-details'
-  }
-];
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
 
 const Services = () => {
   const { settings } = useSettings();
   const businessName = settings?.businessName || "Photography";
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { services, loading } = useServices();
 
   useEffect(() => {
     document.body.className = 'services-page';
-
-    fetch('/api/services')
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          const active = data.filter(s => s.status === 'Active');
-          if (active.length > 0) {
-            setServices(active.map((s, idx) => ({
-              id: s.id || s._id || idx + 1,
-              title: s.name,
-              description: s.description || 'Professional photography and cinematic excellence tailored to your occasion.',
-              cta: s.category === 'video' ? '/films' : '/quote',
-              category: s.category || 'photography'
-            })));
-            return;
-          }
-        }
-        setServices(defaultServicesList);
-      })
-      .catch(err => {
-        console.error("Error fetching services:", err);
-        setServices(defaultServicesList);
-      })
-      .finally(() => setLoading(false));
-
     return () => {
       document.body.className = '';
     };

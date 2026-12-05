@@ -232,7 +232,22 @@ html {
 .pp-hero-bg img {
   width: 100%; height: 100%;
   object-fit: cover;
+}
+/* Ken Burns only on the visible slide (hidden slides no longer animate) */
+.pp-hero-bg.active img {
   animation: pp-kb 16s ease-in-out alternate infinite;
+}
+
+/* ── Scroll performance: skip rendering off-screen sections ── */
+.pp-services,
+.pp-gallery,
+.pp-quote-band,
+.pp-stories,
+.pp-testimonials,
+.pp-cta-banner,
+.pp-instagram {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 .pp-hero-veil {
@@ -715,7 +730,7 @@ html {
 .pp-cta-banner {
   background:
     linear-gradient(rgba(13,11,9,0.72), rgba(13,11,9,0.72)),
-    url('/assets/img/slider/webbg.webp') center/cover fixed;
+    url('/assets/img/slider/webbg.webp') center/cover no-repeat;
   padding: clamp(80px, 10vw, 120px) var(--px);
   text-align: center;
 }

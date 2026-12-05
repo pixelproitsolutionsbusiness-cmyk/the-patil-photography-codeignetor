@@ -2,48 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link id="favicon" rel="icon" type="image/png" href="/stagging/assets/logo-6036c57a.png" />
-    <script>
-      // Expose a helper to update the favicon dynamically from any JS/React code.
-      // Usage: window.setFavicon('/path/to/icon.png')
-      (function () {
-        function setFavicon(url, type = 'image/png') {
-          var link = document.getElementById('favicon');
-          if (!link) {
-            link = document.createElement('link');
-            link.id = 'favicon';
-            link.rel = 'icon';
-            document.head.appendChild(link);
-          }
-          link.type = type;
-          link.href = url;
-        }
-        // make available globally
-        window.setFavicon = setFavicon;
-        // Initialize to default logo (falls back to original if missing)
-        try {
-          setFavicon('assets/img/logo.png');
-        } catch (e) {
-          /* ignore */
-        }
-      })();
-    </script>
-
+    <link rel="icon" type="image/svg+xml" href="/stagging/assets/favicon-DSBDT-BW.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Photography</title>
-    <script>
-      // attempt to update title ASAP by fetching settings before React loads
-      (function() {
-        try {
-          fetch('/api/settings')
-            .then(res => res.json())
-            .then(s => {
-              if (s && s.businessName) document.title = s.businessName;
-            })
-            .catch(() => {});
-        } catch (e) {}
-      })();
-    </script>
+    <title>The Patil Photography & Film's</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,27 +16,29 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
     
-    <!-- Vendor CSS Files -->
+    <!-- Vendor CSS Files -->
     
-    
-    
-    
-    <!-- Main CSS File -->
-    
-    <script type="module" crossorigin src="/stagging/assets/index-c3827455.js"></script>
-    <link rel="stylesheet" href="/stagging/assets/index-298cd8c3.css">
+    <!-- Main CSS File -->
+    <script type="module" crossorigin src="/stagging/assets/main-B9Yfw34A.js"></script>
+    <link rel="modulepreload" crossorigin href="/stagging/assets/index-B1hT9Znv.js">
+    <link rel="stylesheet" crossorigin href="/stagging/assets/main-B_8WMpu1.css">
+  
+    <!-- Manual Website CSS -->
+    <link href="/stagging/website/assets/vendor/aos/aos.css" rel="stylesheet">
+    <link href="/stagging/website/assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+    <link href="/stagging/website/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+    <link href="/stagging/website/assets/css/main.css" rel="stylesheet">
   </head>
   <body>
     <div id="root"></div>
     
     <!-- Vendor JS Files -->
-    <script src="assets/vendor/aos/aos.js"></script>
-    <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-    <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="/stagging/website/assets/vendor/aos/aos.js"></script>
+    <script src="/stagging/website/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="/stagging/website/assets/vendor/swiper/swiper-bundle.min.js"></script>
     
     <!-- React Helpers -->
-    <script src="assets/js/react-helpers.js"></script>
-    
-    
+    <script src="/stagging/website/assets/js/react-helpers.js"></script>
+    
   </body>
 </html>

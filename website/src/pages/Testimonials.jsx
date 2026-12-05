@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
-import { getImageUrl } from "../lib/apiFetch";
+import { getImageUrl } from "../lib/apiClient";
+import { useTestimonials } from "../hooks/useTestimonials";
+import { testimonialService } from "../services/testimonialService";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import "./Testimonials.css";
 
 export default function Testimonials() {
-  const [testimonials,    setTestimonials]    = useState([]);
-  const [loading,         setLoading]         = useState(true);
+  const { testimonials, loading } = useTestimonials();
   const [showForm,        setShowForm]        = useState(false);
   const [expandedReviews, setExpandedReviews] = useState({});
   const [submitting,      setSubmitting]      = useState(false);
@@ -53,29 +55,13 @@ export default function Testimonials() {
   const handleRemoveImage = () => setFormData(p => ({ ...p, thumbnail: null }));
   const toggleExpand      = (id) => setExpandedReviews(p => ({ ...p, [id]: !p[id] }));
 
-  /* ── data ────────────────────────────── */
   useEffect(() => {
     document.body.className = "reviews-feedback-page";
-    fetch("/api/testimonials?type=active")
-      .then(r => r.json())
-      .then(d => { 
-        if (Array.isArray(d)) {
-          let mappedData = d.map(item => ({
-            ...item,
-            coupleName: item.name || item.coupleName || "",
-            location: item.role || item.location || "",
-            fullDescription: item.text || item.fullDescription || ""
-          }));
-          mappedData.sort((a, b) => (a.order || a.display_order || 0) - (b.order || b.display_order || 0));
-          setTestimonials(mappedData);
-        } 
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-    return () => { document.body.className = ""; };
+    return () => {
+      document.body.className = "";
+    };
   }, []);
 
-  /* ── submit ──────────────────────────── */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
@@ -90,20 +76,12 @@ export default function Testimonials() {
         status: "Pending",
         ...(formData.thumbnail?.data ? { thumbnail: formData.thumbnail.data } : {}),
       };
-      const res = await fetch("/api/testimonials", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (res.ok) {
-        setSuccessMessage("Thank you! Your review will be published after approval.");
-        setFormData({ coupleName: "", location: "", fullDescription: "", rating: 5, thumbnail: null });
-        setTimeout(() => { setShowForm(false); setSuccessMessage(""); }, 3000);
-      } else {
-        setErrorMessage("Failed to submit. Please try again.");
-      }
-    } catch {
-      setErrorMessage("An error occurred. Please try again later.");
+      await testimonialService.submitTestimonial(body);
+      setSuccessMessage("Thank you! Your review will be published after approval.");
+      setFormData({ coupleName: "", location: "", fullDescription: "", rating: 5, thumbnail: null });
+      setTimeout(() => { setShowForm(false); setSuccessMessage(""); }, 3000);
+    } catch (err) {
+      setErrorMessage(err.message || "Failed to submit. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -256,7 +234,7 @@ export default function Testimonials() {
                       <div className="tm-card-divider" />
                       <div className="tm-card-author">
                         {r.thumbnail && (
-                          <img src={getImageUrl(r.thumbnail)} alt={r.coupleName} className="tm-avatar" />
+                          <ImageWithFallback src={r.thumbnail} alt={r.coupleName} className="tm-avatar" />
                         )}
                         <div>
                           <strong className="tm-author-name">{r.coupleName}</strong>

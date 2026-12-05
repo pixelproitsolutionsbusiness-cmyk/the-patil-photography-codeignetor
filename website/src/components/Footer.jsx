@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useSettings } from "../hooks/useSettings";
-import { getImageUrl } from "../lib/apiFetch";
+import ImageWithFallback from "./common/ImageWithFallback";
 import "./footer.css";
 
 const ICON_MAP = {
@@ -44,11 +44,11 @@ export default function Footer() {
           {/* Brand col */}
           <div className="ft-brand">
             <Link to="/" className="ft-logo">
-              {logoUrl ? (
-                <img src={getImageUrl(logoUrl)} alt={businessName} />
-              ) : (
-                <img src={getImageUrl("assets/img/logo.PNG")} alt={businessName} />
-              )}
+              <ImageWithFallback
+                src={logoUrl || "assets/img/logo.PNG"}
+                fallbackSrc="assets/img/logo.PNG"
+                alt={businessName}
+              />
             </Link>
             <p className="ft-tagline">Preserving Pure Emotion<br />in Every Frame.</p>
 

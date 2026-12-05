@@ -1,26 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
-import { getImageUrl } from "../lib/apiFetch";
+import { getImageUrl } from "../lib/apiClient";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
+import { useTeam } from "../hooks/useTeam";
 import "../App.css";
 
 const Team = () => {
-    const [team, setTeam] = useState([]);
-    const [teamLoading, setTeamLoading] = useState(true);
+    const { team, loading: teamLoading } = useTeam(true);
 
     useEffect(() => {
-        // Fetch Team
-        fetch("/api/team?publicOnly=true")
-            .then(res => res.json())
-            .then(data => {
-                if (Array.isArray(data)) setTeam(data);
-            })
-            .catch(err => console.error("Error fetching team", err))
-            .finally(() => setTeamLoading(false));
-
         document.body.className = "index-page";
-
         return () => {
             document.body.className = "";
         };
@@ -60,7 +51,7 @@ const Team = () => {
                                                         <div style={{ background: '#fff', borderRadius: '12px', padding: '14px', boxShadow: '0 6px 18px rgba(24,24,24,0.06)', border: '1px solid #eee', transition: 'transform .22s ease', display: 'flex', flexDirection: 'column', gap: '12px' }} onMouseEnter={(e)=> e.currentTarget.style.transform='translateY(-4px)'} onMouseLeave={(e)=> e.currentTarget.style.transform='translateY(0)'}>
                                                             <div style={{ borderRadius: '10px', overflow: 'hidden', background: '#f5f5f5' }}>
                                                                 <div style={{ width: '100%', height: '320px', overflow: 'hidden' }}>
-                                                                <img src={getImageUrl(member.image) || getImageUrl('/assets/img/logo.PNG')} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                                                <ImageWithFallback src={member.image || '/assets/img/logo.PNG'} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                                                                 </div>
                                                             </div>
 
@@ -86,7 +77,7 @@ const Team = () => {
                                                     <div key={member._id || idx} data-aos="fade-up" data-aos-delay={idx * 60} style={{ background: '#fff', borderRadius: '12px', padding: '14px', boxShadow: '0 6px 18px rgba(24,24,24,0.06)', border: '1px solid #eee', transition: 'transform .22s ease', display: 'flex', flexDirection: 'column', gap: '12px' }} onMouseEnter={(e)=> e.currentTarget.style.transform='translateY(-4px)'} onMouseLeave={(e)=> e.currentTarget.style.transform='translateY(0)'}>
                                                         <div style={{ borderRadius: '10px', overflow: 'hidden', background: '#f5f5f5' }}>
                                                             <div style={{ width: '100%', height: '320px', overflow: 'hidden' }}>
-                                                                <img src={getImageUrl(member.image) || getImageUrl('/assets/img/logo.PNG')} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                                                <ImageWithFallback src={member.image || '/assets/img/logo.PNG'} alt={member.name} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                                                             </div>
                                                         </div>
 

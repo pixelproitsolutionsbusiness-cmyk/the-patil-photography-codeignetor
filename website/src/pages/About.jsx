@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageHero from "../components/PageHero";
 import { useSettings } from "../hooks/useSettings";
-import { getImageUrl } from "../lib/apiFetch";
+import { useTeam } from "../hooks/useTeam";
+import { getImageUrl } from "../lib/apiClient";
+import { ImageWithFallback } from "../components/common/ImageWithFallback";
 import "./about.css";
 
 const WHY_CHOOSE = [
@@ -19,21 +21,11 @@ const WHY_CHOOSE = [
 export default function About() {
   const { settings } = useSettings();
   const businessName = settings?.businessName || "Photography";
-
-  const [team, setTeam] = useState([]);
-  const [teamLoading, setTeamLoading] = useState(true);
+  const { team, loading: teamLoading } = useTeam(true);
 
   useEffect(() => {
     document.body.className = "index-page";
     return () => { document.body.className = ""; };
-  }, []);
-
-  useEffect(() => {
-    fetch("/api/team?publicOnly=true")
-      .then(r => r.json())
-      .then(d => { if (Array.isArray(d)) setTeam(d); })
-      .catch(() => { })
-      .finally(() => setTeamLoading(false));
   }, []);
 
   return (
@@ -56,8 +48,8 @@ export default function About() {
         {/* ── FOUNDER ────────────────────────────────────────── */}
         <section className="ab-founder">
           <div className="ab-founder-img-col">
-            <img
-              src={getImageUrl("assets/img/person/founder.jpg")}
+            <ImageWithFallback
+              src="assets/img/person/founder.jpg"
               alt={`Founder — ${businessName}`}
             />
             <div className="ab-founder-badge">
@@ -133,8 +125,8 @@ export default function About() {
               {team.map((member, i) => (
                 <div className="ab-team-card" key={member._id || i}>
                   <div className="ab-team-img">
-                    <img
-                      src={getImageUrl(member.image) || "assets/img/logo.PNG"}
+                    <ImageWithFallback
+                      src={member.image || "assets/img/logo.PNG"}
                       alt={member.name}
                     />
                   </div>
